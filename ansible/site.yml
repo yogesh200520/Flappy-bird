@@ -1,0 +1,9 @@
+# Prepare a server and deploy the app with Docker Compose:
+#   ansible-playbook site.yml
+- name: Configure server and deploy Flappy Bird
+  hosts: flappy
+  become: true
+  roles:
+    - common
+    - docker
+    - app

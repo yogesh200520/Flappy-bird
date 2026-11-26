@@ -1,0 +1,13 @@
+Flappy Bird deployed as release "{{ .Release.Name }}" in namespace "{{ .Release.Namespace }}".
+
+Check the pods:
+  kubectl -n {{ .Release.Namespace }} get pods
+
+Open the game:
+{{- if eq .Values.frontend.service.type "NodePort" }}
+  http://<node-ip>:{{ .Values.frontend.service.nodePort }}
+  (minikube: minikube service {{ include "flappy.name" . }}-frontend -n {{ .Release.Namespace }} --url)
+{{- else }}
+  kubectl -n {{ .Release.Namespace }} port-forward svc/{{ include "flappy.name" . }}-frontend 3000:{{ .Values.frontend.service.port }}
+  then browse http://localhost:3000
+{{- end }}

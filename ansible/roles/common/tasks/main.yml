@@ -1,0 +1,18 @@
+- name: Make sure this is a Debian/Ubuntu host
+  ansible.builtin.assert:
+    that: ansible_os_family == "Debian"
+    fail_msg: "These roles support Debian/Ubuntu only."
+
+- name: Install base packages
+  ansible.builtin.apt:
+    name:
+      - ca-certificates
+      - curl
+      - git
+      - gnupg
+      - gettext-base
+      - unzip
+      - jq
+    state: present
+    update_cache: true
+    cache_valid_time: 3600

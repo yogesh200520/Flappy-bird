@@ -1,0 +1,43 @@
+- name: Install Java (required by Jenkins)
+  ansible.builtin.apt:
+    name: openjdk-17-jre
+    state: present
+
+- name: Add Jenkins GPG key
+  ansible.builtin.get_url:
+    url: https://pkg.jenkins.io/debian-stable/jenkins.io-2023.key
+    dest: /etc/apt/keyrings/jenkins.asc
+    mode: "0644"
+
+- name: Add Jenkins apt repository
+  ansible.builtin.apt_repository:
+    repo: "deb [signed-by=/etc/apt/keyrings/jenkins.asc] https://pkg.jenkins.io/debian-stable binary/"
+    state: present
+    filename: jenkins
+
+- name: Install Jenkins
+  ansible.builtin.apt:
+    name: jenkins
+    state: present
+    update_cache: true
+
+- name: Allow Jenkins to use Docker
+  ansible.builtin.user:
+    name: jenkins
+    groups: docker
+    append: true
+
+- name: Start and enable Jenkins
+  ansible.builtin.service:
+    name: jenkins
+    state: restarted
+    enabled: true
+
+- name: Wait for Jenkins to create its initial admin password
+  ansible.builtin.wait_for:
+    path: /var/lib/jenkins/secrets/initialAdminPassword
+    timeout: 180
+
+- name: Tell the user how to unlock Jenkins
+  ansible.builtin.debug:
+    msg: "Open http://<this-host>:8080 and unlock with: sudo cat /var/lib/jenkins/secrets/initialAdminPassword"

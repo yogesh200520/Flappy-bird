@@ -1,0 +1,10 @@
+# Image coordinates. Jenkins overwrites this file after pushing new images to Docker Hub,
+# and Argo CD then rolls the new tag out. These defaults work for locally built images.
+backend:
+  image:
+    repository: flappy-backend
+    tag: latest
+frontend:
+  image:
+    repository: flappy-frontend
+    tag: latest

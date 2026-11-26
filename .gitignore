@@ -1,0 +1,13 @@
+.env
+node_modules/
+dist/
+__pycache__/
+.pytest_cache/
+*.pyc
+.terraform/
+*.tfstate
+*.tfstate.*
+terraform.tfvars
+*.pem
+ansible/*.retry
+database/backup-*.sql

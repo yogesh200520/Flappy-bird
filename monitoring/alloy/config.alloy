@@ -1,0 +1,36 @@
+// Collect logs of the app containers (Docker Compose project "flappy-bird") and send them to Loki.
+discovery.docker "flappy" {
+  host = "unix:///var/run/docker.sock"
+
+  filter {
+    name   = "label"
+    values = ["com.docker.compose.project=flappy-bird"]
+  }
+}
+
+discovery.relabel "flappy" {
+  targets = discovery.docker.flappy.targets
+
+  rule {
+    source_labels = ["__meta_docker_container_name"]
+    regex         = "/(.*)"
+    target_label  = "container"
+  }
+
+  rule {
+    source_labels = ["__meta_docker_container_label_com_docker_compose_service"]
+    target_label  = "service"
+  }
+}
+
+loki.source.docker "flappy" {
+  host       = "unix:///var/run/docker.sock"
+  targets    = discovery.relabel.flappy.output
+  forward_to = [loki.write.default.receiver]
+}
+
+loki.write "default" {
+  endpoint {
+    url = "http://loki:3100/loki/api/v1/push"
+  }
+}

@@ -1,0 +1,13 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: flappy-config
+  namespace: flappy-bird
+data:
+  DB_HOST: postgres
+  DB_PORT: "5432"
+  DB_NAME: flappy
+  DB_USER: flappy
+  LOG_LEVEL: INFO
+  TOKEN_MAX_AGE_SECONDS: "86400"
+  CORS_ORIGINS: "*"

@@ -1,0 +1,21 @@
+# helm install monitoring prometheus-community/kube-prometheus-stack -n monitoring -f this-file \
+#   --set grafana.adminPassword="$GRAFANA_ADMIN_PASSWORD"
+prometheus:
+  prometheusSpec:
+    # pick up ServiceMonitors from any release (our chart's serviceMonitor.enabled=true)
+    serviceMonitorSelectorNilUsesHelmValues: false
+    retention: 7d
+grafana:
+  service:
+    type: NodePort
+    nodePort: 30301
+  sidecar:
+    dashboards:
+      enabled: true
+      label: grafana_dashboard
+  additionalDataSources:
+    - name: Loki
+      uid: loki
+      type: loki
+      access: proxy
+      url: http://loki.monitoring.svc.cluster.local:3100

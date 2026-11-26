@@ -1,0 +1,6 @@
+apiVersion: v2
+name: flappy-bird
+description: Three-tier Flappy Bird (React + Flask + PostgreSQL) for DevOps practice
+type: application
+version: 1.0.0
+appVersion: "1.0.0"

@@ -1,0 +1,19 @@
+# Git repository holding this project (override with: -e app_repo_url=https://github.com/<you>/flappy-bird-devops.git)
+app_repo_url: "https://github.com/your-github-user/flappy-bird-devops.git"
+app_repo_version: main
+app_dir: /opt/flappy-bird-devops
+
+# Non-secret settings
+postgres_db: flappy
+postgres_user: flappy
+dockerhub_user: flappy
+image_tag: latest
+
+# Secrets are read from environment variables on the machine running Ansible, never stored here:
+#   export POSTGRES_PASSWORD=$(openssl rand -hex 24)
+#   export SECRET_KEY=$(openssl rand -hex 32)
+postgres_password: "{{ lookup('ansible.builtin.env', 'POSTGRES_PASSWORD') }}"
+flask_secret_key: "{{ lookup('ansible.builtin.env', 'SECRET_KEY') }}"
+
+# Linux user that is added to the docker group (the user running Ansible, or the SSH user on remote hosts)
+docker_user: "{{ ansible_user | default(lookup('ansible.builtin.env', 'USER')) }}"

@@ -1,0 +1,48 @@
+- name: Refuse to continue without secrets
+  ansible.builtin.assert:
+    that:
+      - postgres_password | length >= 12
+      - flask_secret_key | length >= 16
+    fail_msg: >-
+      Export POSTGRES_PASSWORD (12+ chars) and SECRET_KEY (16+ chars) before running, e.g.
+      export POSTGRES_PASSWORD=$(openssl rand -hex 24); export SECRET_KEY=$(openssl rand -hex 32)
+
+- name: Refuse to continue with the placeholder repository URL
+  ansible.builtin.assert:
+    that: "'your-github-user' not in app_repo_url"
+    fail_msg: "Pass your repository: -e app_repo_url=https://github.com/<you>/flappy-bird-devops.git"
+
+- name: Fetch the project from Git
+  ansible.builtin.git:
+    repo: "{{ app_repo_url }}"
+    dest: "{{ app_dir }}"
+    version: "{{ app_repo_version }}"
+    force: true
+
+- name: Write the .env file (readable by root only)
+  ansible.builtin.template:
+    src: env.j2
+    dest: "{{ app_dir }}/.env"
+    owner: root
+    group: root
+    mode: "0600"
+  no_log: true
+
+- name: Build and start the stack with Docker Compose
+  ansible.builtin.command:
+    cmd: docker compose up -d --build
+    chdir: "{{ app_dir }}"
+  changed_when: true
+
+- name: Wait until the API reports healthy
+  ansible.builtin.uri:
+    url: http://127.0.0.1:5000/health
+    status_code: 200
+  register: health
+  retries: 30
+  delay: 5
+  until: health.status == 200
+
+- name: Show where the game is
+  ansible.builtin.debug:
+    msg: "Game is up on port 3000 of this host. API docs on port 5000 at /api/docs."

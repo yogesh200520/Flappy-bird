@@ -1,0 +1,59 @@
+# Default values. Image repository/tag are overridden by values-images.yaml (written by Jenkins).
+
+config:
+  dbName: flappy
+  dbUser: flappy
+  logLevel: INFO
+  tokenMaxAgeSeconds: "86400"
+  corsOrigins: "*"
+
+# Passwords are never stored in this file.
+# Option A (recommended, used by Argo CD): create the Secret first with
+#   ./kubernetes/create-secrets.sh   and set existingSecret: flappy-secrets
+# Option B: let the chart create it: --set secrets.postgresPassword=... --set secrets.secretKey=...
+secrets:
+  existingSecret: ""
+  postgresPassword: ""
+  secretKey: ""
+
+postgres:
+  image: postgres:16-alpine
+  storage: 1Gi
+  storageClassName: ""
+  resources:
+    requests: {cpu: 100m, memory: 128Mi}
+    limits: {cpu: 500m, memory: 512Mi}
+
+backend:
+  replicaCount: 2
+  image:
+    repository: flappy-backend
+    tag: latest
+    pullPolicy: IfNotPresent
+  resources:
+    requests: {cpu: 100m, memory: 128Mi}
+    limits: {cpu: 500m, memory: 256Mi}
+
+frontend:
+  replicaCount: 2
+  image:
+    repository: flappy-frontend
+    tag: latest
+    pullPolicy: IfNotPresent
+  service:
+    type: NodePort
+    port: 3000
+    nodePort: 30300
+  resources:
+    requests: {cpu: 50m, memory: 32Mi}
+    limits: {cpu: 200m, memory: 128Mi}
+
+ingress:
+  enabled: false
+  className: nginx
+  host: flappy.local
+
+# Needs the Prometheus Operator CRDs (kube-prometheus-stack)
+serviceMonitor:
+  enabled: false
+  interval: 15s

@@ -1,0 +1,31 @@
+# Argo CD Application (GitOps). Watches helm/flappy-bird in your GitHub repo.
+# Render and apply with:  envsubst '${GITHUB_REPO_URL}' < kubernetes/argocd/application.yaml | kubectl apply -f -
+# Image tags come from helm/flappy-bird/values-images.yaml, which Jenkins updates after each push.
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: flappy-bird
+  namespace: argocd
+spec:
+  project: default
+  source:
+    repoURL: ${GITHUB_REPO_URL}
+    targetRevision: main
+    path: helm/flappy-bird
+    helm:
+      releaseName: flappy
+      valueFiles:
+        - values.yaml
+        - values-images.yaml
+      parameters:
+        - name: secrets.existingSecret
+          value: flappy-secrets
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: flappy-bird
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: true
+    syncOptions:
+      - CreateNamespace=true

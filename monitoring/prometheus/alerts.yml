@@ -1,0 +1,20 @@
+groups:
+  - name: flappy-bird
+    rules:
+      - alert: BackendDown
+        expr: up{job="flappy-backend"} == 0
+        for: 1m
+        labels: {severity: critical}
+        annotations:
+          summary: "Flappy Bird backend is down"
+          description: "Prometheus cannot scrape the backend metrics endpoint."
+
+      - alert: HighErrorRate
+        expr: |
+          sum(rate(flappy_http_requests_total{status=~"5.."}[5m]))
+            / clamp_min(sum(rate(flappy_http_requests_total[5m])), 1e-9) > 0.05
+        for: 5m
+        labels: {severity: warning}
+        annotations:
+          summary: "More than 5% of API requests are failing"
+          description: "5xx responses exceed 5% of traffic over 5 minutes."

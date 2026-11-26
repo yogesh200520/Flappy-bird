@@ -1,0 +1,9 @@
+# Install Jenkins (with Docker access for pipelines) on Ubuntu/Debian:
+#   ansible-playbook jenkins.yml
+- name: Install Jenkins
+  hosts: flappy
+  become: true
+  roles:
+    - common
+    - docker
+    - jenkins
